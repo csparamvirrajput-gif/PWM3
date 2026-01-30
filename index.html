@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWM Wealth - Investment Portfolio Services</title>
+    <meta name="description" content="AMFI Registered Mutual Fund Distributor providing process-driven investment portfolio execution and tracking.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+        
+        .nav-link-active { color: #4f46e5; font-weight: 600; }
+        /* Critical Fix: Ensure sections are hidden by default but accessible via JS */
+        .page-section { display: none; }
+        /* Ensure the first page is visible by default in CSS too */
+        #page-home { display: block; } 
+        
+        .calculator-content { display: none; }
+        /* Show first calculator by default */
+        #calc-sip { display: block; }
+        
+        .calc-tab-active { background-color: #4f46e5; color: white; }
+        .calc-tab-inactive { background-color: #e0e7ff; color: #3730a3; }
+        
+        /* Custom Slider Styling */
+        input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; background: #e2e8f0; border-radius: 9999px; outline: none; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; background: #4f46e5; border-radius: 50%; cursor: pointer; border: 4px solid white; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); transition: transform 0.1s; }
+        input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; background: #4f46e5; border-radius: 50%; cursor: pointer; border: 4px solid white; }
+        
+        /* Store Buttons */
+        .store-button { display: inline-flex; align-items: center; background-color: #1f2937; color: white; padding: 0.75rem 1.5rem; border-radius: 0.5rem; text-decoration: none; font-weight: 600; transition: all 0.2s; border: 1px solid rgba(255,255,255,0.1); }
+        .store-button:hover { background-color: #374151; transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+
+        /* Animations */
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-20px); } 100% { transform: translateY(0px); } }
+        
+        /* Card Hover Effect */
+        .hover-card { transition: all 0.3s ease; }
+        .hover-card:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); border-color: #818cf8; }
+
+        /* Chatbot Styles */
+        .chat-widget { position: fixed; bottom: 20px; right: 20px; z-index: 9999; font-family: 'Inter', sans-serif; }
+        .chat-button { width: 60px; height: 60px; border-radius: 50%; background: #4f46e5; color: white; box-shadow: 0 4px 12px rgba(0,0,0,0.15); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; }
+        .chat-button:hover { transform: scale(1.05); background: #4338ca; }
+        .chat-window { position: absolute; bottom: 80px; right: 0; width: 350px; height: 550px; background: white; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); display: none; flex-direction: column; overflow: hidden; border: 1px solid #e2e8f0; }
+        .chat-header { background: #1e293b; color: white; padding: 15px; display: flex; align-items: center; justify-content: space-between; }
+        .chat-body { flex: 1; padding: 15px; overflow-y: auto; background: #f8fafc; display: flex; flex-direction: column; gap: 10px; }
+        .chat-footer { padding: 10px; border-top: 1px solid #e2e8f0; background: white; }
+        .chat-message { padding: 10px 14px; border-radius: 10px; max-width: 85%; font-size: 0.9rem; line-height: 1.4; }
+        .bot-message { background: white; border: 1px solid #e2e8f0; color: #334155; align-self: flex-start; border-bottom-left-radius: 0; }
+        .user-message { background: #4f46e5; color: white; align-self: flex-end; border-bottom-right-radius: 0; }
+        .disclaimer-message { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 0.75rem; padding: 8px; border-radius: 8px; margin-bottom: 10px; text-align: center; }
+        .option-chip { display: inline-block; padding: 6px 12px; background: #e0e7ff; color: #3730a3; border-radius: 16px; font-size: 0.8rem; margin: 4px; cursor: pointer; transition: background 0.2s; border: 1px solid #c7d2fe; }
+        .option-chip:hover { background: #c7d2fe; }
+        .fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Typing animation */
+        .typing-indicator span { display: inline-block; width: 6px; height: 6px; background-color: #94a3b8; border-radius: 50%; animation: typing 1.4s infinite ease-in-out both; margin: 0 2px; }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+    <header class="fixed top-0 left-0 right-0 z-50 bg-white/95 shadow-sm backdrop-blur-md transition-all duration-300" id="main-header">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center gap-3">
+                    <a onclick="window.showPage('page-home')" class="block cursor-pointer group">
+                        <img class="h-12 w-auto transition-transform duration-300 group-hover:scale-105" src="pwm_logo.png" alt="PWM Wealth Logo" onerror="this.onerror=null; this.parentNode.innerHTML='<span class=\'text-2xl font-bold text-slate-900 font-serif tracking-tight\'>PWM<span class=\'text-indigo-600\'>Wealth</span></span>';"/>
+                    </a>
+                </div>
+                <div class="hidden lg:flex lg:items-center lg:space-x-6 xl:space-x-8">
+                    <a data-page="home" class="text-slate-600 hover:text-indigo-700 px-2 py-2 text-sm font-medium nav-link cursor-pointer transition-colors">Home</a>
+                    <a data-page="about" class="text-slate-600 hover:text-indigo-700 px-2 py-2 text-sm font-medium nav-link cursor-pointer transition-colors">About Founder</a>
+                    <a data-page="services" class="text-slate-600 hover:text-indigo-700 px-2 py-2 text-sm font-medium nav-link cursor-pointer transition-colors">Services</a>
+                    <a data-page="approach" class="text-slate-600 hover:text-indigo-700 px-2 py-2 text-sm font-medium nav-link cursor-pointer transition-colors">Process</a>
+                    <a data-page="calculators" class="text-slate-600 hover:text-indigo-700 px-2 py-2 text-sm font-medium nav-link cursor-pointer transition-colors">Calculators</a>
+                    <a data-page="insights" class="text-slate-600 hover:text-indigo-700 px-2 py-2 text-sm font-medium nav-link cursor-pointer transition-colors">Insights</a>
+                    <a data-page="careers" class="text-slate-600 hover:text-indigo-700 px-2 py-2 text-sm font-medium nav-link cursor-pointer transition-colors">Careers</a>
+                    <a href="https://invest.pwmwealth.com" target="_blank" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-2 rounded-full text-sm font-semibold transition-all">Client Login</a>
+                    <a data-page="contact" class="bg-indigo-700 hover:bg-indigo-800 text-white px-5 py-2.5 rounded-full text-sm font-medium shadow-lg shadow-indigo-200 hover:shadow-indigo-300 transition-all transform hover:-translate-y-0.5 cursor-pointer">Contact Us</a>
+                </div>
+                <div class="lg:hidden">
+                    <button id="mobile-menu-button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:text-indigo-700 focus:outline-none">
+                        <span class="sr-only">Open main menu</span>
+                        <span id="menu-icon-open" class="block h-8 w-8 text-3xl leading-none">≡</span>
+                        <span id="menu-icon-close" class="hidden h-8 w-8 text-3xl leading-none">×</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div id="mobile-menu" class="hidden lg:hidden absolute top-20 left-0 w-full bg-white shadow-xl border-t border-gray-100 z-40 transition-all duration-300 ease-in-out">
+            <div class="px-4 pt-4 pb-6 space-y-2">
+                <a data-page="home" class="text-gray-800 hover:bg-gray-50 hover:text-indigo-700 block px-3 py-3 rounded-md text-base font-medium nav-link cursor-pointer border-b border-gray-50">Home</a>
+                <a data-page="about" class="text-gray-800 hover:bg-gray-50 hover:text-indigo-700 block px-3 py-3 rounded-md text-base font-medium nav-link cursor-pointer border-b border-gray-50">About Founder</a>
+                <a data-page="services" class="text-gray-800 hover:bg-gray-50 hover:text-indigo-700 block px-3 py-3 rounded-md text-base font-medium nav-link cursor-pointer border-b border-gray-50">Services</a>
+                <a data-page="approach" class="text-gray-800 hover:bg-gray-50 hover:text-indigo-700 block px-3 py-3 rounded-md text-base font-medium nav-link cursor-pointer border-b border-gray-50">Process</a>
+                <a data-page="calculators" class="text-gray-800 hover:bg-gray-50 hover:text-indigo-700 block px-3 py-3 rounded-md text-base font-medium nav-link cursor-pointer border-b border-gray-50">Calculators</a>
+                <a data-page="insights" class="text-gray-800 hover:bg-gray-50 hover:text-indigo-700 block px-3 py-3 rounded-md text-base font-medium nav-link cursor-pointer border-b border-gray-50">Insights</a>
+                <a data-page="careers" class="text-gray-800 hover:bg-gray-50 hover:text-indigo-700 block px-3 py-3 rounded-md text-base font-medium nav-link cursor-pointer border-b border-gray-50">Careers</a>
+                <a href="https://invest.pwmwealth.com" id="client-login-btn-mobile" class="text-slate-800 font-semibold block px-3 py-3 rounded-md text-base nav-link cursor-pointer border-b border-gray-50 bg-slate-100">Client Login</a>
+                <a data-page="contact" class="text-indigo-700 font-semibold block px-3 py-3 rounded-md text-base nav-link cursor-pointer">Contact Us</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-20">
+        
+        <section id="page-home" class="page-section">
+            <div class="relative bg-slate-900 overflow-hidden">
+                <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-indigo-900/30 blur-3xl"></div>
+                <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-blue-900/20 blur-3xl"></div>
+                
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24 sm:pt-32 sm:pb-40">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                        <div class="z-10" data-aos="fade-right" data-aos-duration="1000">
+                            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight mb-6">
+                                Investment Portfolio Services with <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-300">Boardroom Rigour</span>
+                            </h1>
+                            <p class="text-lg sm:text-xl text-slate-300 mb-10 leading-relaxed max-w-2xl">
+                                We bridge the gap for high-achieving professionals. Offering disciplined portfolio execution and tracking with the same precision used by high-performing enterprises.
+                            </p>
+                            <div class="flex flex-col sm:flex-row gap-4">
+                                <a data-page="contact" class="inline-flex justify-center items-center px-8 py-4 border border-transparent text-base font-semibold rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 md:text-lg shadow-lg hover:shadow-indigo-500/30 transition-all cursor-pointer hover:scale-105">
+                                    Start a Conversation
+                                </a>
+                                <a data-page="services" class="inline-flex justify-center items-center px-8 py-4 border border-slate-600 text-base font-semibold rounded-lg text-slate-200 hover:bg-slate-800 md:text-lg transition-all cursor-pointer hover:border-white">
+                                    View Products
+                                </a>
+                            </div>
+                        </div>
+                        <div class="relative z-10 lg:h-[600px] flex items-center justify-center" data-aos="fade-left" data-aos-duration="1000">
+                            <div class="relative w-full h-full rounded-2xl overflow-hidden shadow-2xl border border-slate-700 animate-float">
+                                <img src="home_hero.jpg" 
+                                     alt="Professional Investment Services" 
+                                     class="w-full h-full object-cover opacity-90"
+                                     onerror="this.onerror=null; this.src='https://placehold.co/800x1000/1e293b/cbd5e1?text=Investment+Services';">
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-60"></div>
+                                <div class="absolute bottom-8 left-8 right-8 text-white">
+                                    <p class="text-sm font-medium text-indigo-300 uppercase tracking-widest mb-2">Our Promise</p>
+                                    <p class="text-xl font-serif italic">"Your portfolio deserves the same discipline as your business."</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-indigo-50 border-y border-indigo-100" data-aos="fade-up" data-aos-delay="200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center divide-x divide-indigo-200/50">
+                        <div>
+                            <p class="text-3xl font-bold text-indigo-900 counter" data-target="10">10+</p>
+                            <p class="text-xs text-indigo-600 uppercase tracking-wide mt-1">Years Experience</p>
+                        </div>
+                        <div>
+                            <p class="text-3xl font-bold text-indigo-900 counter" data-target="100">100%</p>
+                            <p class="text-xs text-indigo-600 uppercase tracking-wide mt-1">Transparent</p>
+                        </div>
+                        <div>
+                            <p class="text-3xl font-bold text-indigo-900">AMFI</p>
+                            <p class="text-xs text-indigo-600 uppercase tracking-wide mt-1">Registered Distributor</p>
+                        </div>
+                        <div>
+                            <p class="text-3xl font-bold text-indigo-900">360°</p>
+                            <p class="text-xs text-indigo-600 uppercase tracking-wide mt-1">Consolidated View</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="py-24 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="bg-gradient-to-br from-slate-50 to-indigo-50 rounded-3xl p-8 md:p-12 shadow-lg border border-indigo-100" data-aos="fade-up">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                            <div>
+                                <h2 class="text-sm font-bold text-indigo-600 tracking-widest uppercase mb-3">Technical Expertise</h2>
+                                <h3 class="text-3xl md:text-4xl font-bold text-slate-900 mb-6">
+                                    The Advantage of <br>
+                                    <span class="text-indigo-600">Strategic Selection</span>
+                                </h3>
+                                <p class="text-slate-600 mb-8 leading-relaxed">
+                                    We move beyond simple product sales. Our approach involves deep technical analysis to select high-quality funds that align with your risk profile and financial goals.
+                                </p>
+                                
+                                <div class="space-y-6">
+                                    <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                                        <h4 class="font-bold text-indigo-900 mb-1 flex items-center">
+                                            <span class="mr-2">🔍</span> In-Depth Research
+                                        </h4>
+                                        <p class="text-sm text-slate-600">We rigorously analyze investment avenues to select schemes based on portfolio overlap, consistency, and risk ratios—not just star ratings.</p>
+                                    </div>
+                                    
+                                    <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                                        <h4 class="font-bold text-indigo-900 mb-1 flex items-center">
+                                            <span class="mr-2">🤝</span> Skin in the Game
+                                        </h4>
+                                        <p class="text-sm text-slate-600">We invest in what we distribute. Our personal capital is allocated to the same high-conviction schemes we suggest to you.</p>
+                                    </div>
+
+                                    <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                                        <h4 class="font-bold text-indigo-900 mb-1 flex items-center">
+                                            <span class="mr-2">📊</span> Risk-Adjusted Returns
+                                        </h4>
+                                        <p class="text-sm text-slate-600">Focusing on the potential for quality selection to outperform benchmarks through timely review and rebalancing.</p>
+                                    </div>
+                                </div>
+                                <div class="mt-10">
+                                    <a data-page="contact" class="inline-block bg-indigo-600 text-white font-bold py-3 px-8 rounded-full shadow-md hover:bg-indigo-700 transition-colors cursor-pointer">Start Your Journey →</a>
+                                </div>
+                            </div>
+                            
+                            <div class="relative bg-white p-6 rounded-2xl shadow-xl border border-slate-100">
+                                <h4 class="text-center font-bold text-slate-800 mb-4">Potential of Quality Selection</h4>
+                                <div class="h-64 w-full">
+                                    <canvas id="alpha-chart"></canvas>
+                                </div>
+                                <p class="text-center text-xs text-slate-400 mt-4 italic">*Illustrative projection of potential outperformance via fund selection (Alpha). Not a guarantee of returns.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="py-24 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="bg-slate-900 rounded-3xl overflow-hidden shadow-2xl" data-aos="fade-up">
+                        <div class="grid grid-cols-1 lg:grid-cols-2">
+                            <div class="p-12 lg:p-20 flex flex-col justify-center">
+                                <h2 class="text-indigo-400 font-bold tracking-widest uppercase text-sm mb-4">Meet the Founder</h2>
+                                <h3 class="text-3xl md:text-4xl font-bold text-white mb-6">Paramvir Rajput</h3>
+                                <p class="text-slate-300 text-lg mb-8 leading-relaxed">
+                                    "I founded PWM Wealth to bring the same level of compliance, transparency, and financial rigour to personal investments that I applied while managing corporate portfolios."
+                                </p>
+                                <div class="space-y-3 text-slate-400 mb-10">
+                                    <div class="flex items-center">
+                                        <span class="w-2 h-2 bg-indigo-500 rounded-full mr-3"></span>
+                                        10+ Years Exp. with Large Corporates (Vardhman & Trident)
+                                    </div>
+                                    <div class="flex items-center">
+                                        <span class="w-2 h-2 bg-indigo-500 rounded-full mr-3"></span>
+                                        Financial Leadership
+                                    </div>
+                                    <div class="flex items-center">
+                                        <span class="w-2 h-2 bg-indigo-500 rounded-full mr-3"></span>
+                                        Corporate Investment Portfolio Management
+                                    </div>
+                                    <div class="flex items-center">
+                                        <span class="w-2 h-2 bg-indigo-500 rounded-full mr-3"></span>
+                                        Ex-Director, Company Secretary & Deputy Nodal Officer
+                                    </div>
+                                </div>
+                                <div>
+                                    <a data-page="about" class="inline-block text-white border-b border-indigo-500 pb-1 hover:text-indigo-400 transition-colors cursor-pointer">
+                                        Read Full Bio →
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="relative h-96 lg:h-auto">
+                                <img src="founder_paramvir.jpg" alt="Paramvir Rajput" class="absolute inset-0 w-full h-full object-cover object-top" onerror="this.onerror=null; this.src='https://placehold.co/600x800/334155/94a3b8?text=Founder';">
+                                <div class="absolute inset-0 bg-gradient-to-r from-slate-900 via-transparent to-transparent lg:bg-gradient-to-t lg:from-transparent lg:to-transparent"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-about" class="page-section">
+            <div class="py-24 sm:py-32 bg-white">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-12" data-aos="fade-up">
+                        <h2 class="text-indigo-600 font-bold tracking-widest uppercase text-sm mb-3">Leadership</h2>
+                        <h3 class="text-3xl sm:text-4xl font-bold text-slate-900">Financial Expertise & Corporate Discipline</h3>
+                    </div>
